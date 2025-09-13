@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>搜索行为研究实验</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .experiment-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            overflow: hidden;
+            margin: 20px 0;
+        }
+        
+        .header {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .step-container {
+            padding: 30px;
+            display: none;
+        }
+        
+        .step-container.active {
+            display: block;
+        }
+        
+        .step-title {
+            font-size: 1.5em;
+            color: #4CAF50;
+            margin-bottom: 20px;
+            border-left: 4px solid #4CAF50;
+            padding-left: 15px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: #4CAF50;
+            outline: none;
+        }
+        
+        .search-instruction {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .search-task {
+            background: linear-gradient(45deg, #FF6B6B, #4ECDC4);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        .search-task h3 {
+            font-size: 1.4em;
+            margin-bottom: 10px;
+        }
+        
+        .btn {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 10px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.4);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(45deg, #6c757d, #5a6268);
+        }
+        
+        .progress-bar {
+            background: #e9ecef;
+            height: 6px;
+            border-radius: 3px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s;
+        }
+        
+        .group-indicator {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .group-ai {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+        
+        .group-traditional {
+            background: #f3e5f5;
+            color: #7b1fa2;
+        }
+        
+        .timer {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: bold;
+        }
+        
+        .warning {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 1.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="timer" id="timer" style="display: none;">
+        时间: <span id="time-display">00:00</span>
+    </div>
+
+    <div class="container">
+        <div class="experiment-card">
+            <div class="header">
+                <h1>搜索行为与信息偏向性研究</h1>
+                <p>帮助我们了解不同搜索方式对信息获取的影响</p>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+            </div>
+
+            <!-- 步骤1：知情同意 -->
+            <div class="step-container active" id="step-1">
+                <div class="step-title">研究知情同意</div>
+                <div class="search-instruction">
+                    <h3>研究目的</h3>
+                    <p>本研究旨在了解不同搜索方式对信息获取和理解的影响。您的参与将有助于改进信息检索技术。</p>
+                    
+                    <h3>实验流程</h3>
+                    <p>1. 填写基本信息（2分钟）</p>
+                    <p>2. 完成搜索任务（10分钟）</p>
+                    <p>3. 回答相关问题（5分钟）</p>
+                    
+                    <h3>隐私保护</h3>
+                    <p>您的所有数据将严格保密，仅用于学术研究，不会泄露个人信息。</p>
+                    
+                    <h3>报酬说明</h3>
+                    <p>完成全部实验后，您将获得15元微信红包。</p>
+                </div>
+                
+                <div style="text-align: center;">
+                    <button class="btn" onclick="nextStep()">我同意参加实验</button>
+                    <button class="btn btn-secondary" onclick="window.location.href='https://www.baidu.com'">退出</button>
+                </div>
+            </div>
+
+            <!-- 步骤2：基本信息收集 -->
+            <div class="step-container" id="step-2">
+                <div class="step-title">基本信息</div>
+                <form id="demographics-form">
+                    <div class="form-group">
+                        <label>年龄：</label>
+                        <select name="age" required>
+                            <option value="">请选择</option>
+                            <option value="18-25">18-25岁</option>
+                            <option value="26-35">26-35岁</option>
+                            <option value="36-45">36-45岁</option>
+                            <option value="46-55">46-55岁</option>
+                            <option value="56+">56岁以上</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>性别：</label>
+                        <select name="gender" required>
+                            <option value="">请选择</option>
+                            <option value="male">男</option>
+                            <option value="female">女</option>
+                            <option value="other">其他</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>教育程度：</label>
+                        <select name="education" required>
+                            <option value="">请选择</option>
+                            <option value="high_school">高中及以下</option>
+                            <option value="junior_college">大专</option>
+                            <option value="bachelor">本科</option>
+                            <option value="master">硕士</option>
+                            <option value="phd">博士</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>您使用AI工具（如ChatGPT、文心一言）的频率？</label>
+                        <select name="ai_usage" required>
+                            <option value="">请选择</option>
+                            <option value="never">从不使用</option>
+                            <option value="rarely">很少使用（月均1-2次）</option>
+                            <option value="sometimes">有时使用（周均1-2次）</option>
+                            <option value="often">经常使用（日均1次以上）</option>
+                        </select>
+                    </div>
+                </form>
+
+                <div style="text-align: center; margin-top: 20px;">
+                    <button class="btn btn-secondary" onclick="prevStep()">上一步</button>
+                    <button class="btn" onclick="submitDemographics()">下一步</button>
+                </div>
+            </div>
+
+            <!-- 步骤3：随机分组显示 -->
+            <div class="step-container" id="step-3">
+                <div class="step-title">实验任务说明</div>
+                <div id="group-assignment"></div>
+                <div id="search-instructions"></div>
+                
+                <div style="text-align: center; margin-top: 30px;">
+                    <button class="btn btn-secondary" onclick="prevStep()">上一步</button>
+                    <button class="btn" onclick="startSearchTask()">开始搜索任务</button>
+                </div>
+            </div>
+
+            <!-- 步骤4：搜索任务 -->
+            <div class="step-container" id="step-4">
+                <div class="step-title">搜索任务进行中</div>
+                <div class="search-task">
+                    <h3>搜索主题：近期科技发展新闻</h3>
+                    <p>请搜索"人工智能最新突破"相关新闻，并阅读2-3篇文章</p>
+                </div>
+
+                <div class="warning">
+                    <strong>注意：</strong>请在新标签页中进行搜索，完成后回到本页面继续实验。搜索过程大约需要5-8分钟。
+                </div>
+
+                <div style="text-align: center; margin-top: 30px;">
+                    <button class="btn" onclick="completeSearch()">我已完成搜索任务</button>
+                </div>
+            </div>
+
+            <!-- 步骤5：问题回答 -->
+            <div class="step-container" id="step-5">
+                <div class="step-title">基于您的搜索，请回答以下问题</div>
+                <form id="response-form">
+                    <div class="form-group">
+                        <label>请用100-200字总结您找到的主要信息：</label>
+                        <textarea name="summary" rows="4" placeholder="请在此处输入您的总结..." required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>您认为找到的信息整体倾向是：</label>
+                        <select name="bias_perception" required>
+                            <option value="">请选择</option>
+                            <option value="very_positive">非常积极/乐观</option>
+                            <option value="positive">比较积极/乐观</option>
+                            <option value="neutral">中性/客观</option>
+                            <option value="negative">比较消极/悲观</option>
+                            <option value="very_negative">非常消极/悲观</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>您对这次搜索体验的满意度（1-5分）：</label>
+                        <select name="satisfaction" required>
+                            <option value="">请选择</option>
+                            <option value="1">1分（很不满意）</option>
+                            <option value="2">2分（不满意）</option>
+                            <option value="3">3分（一般）</option>
+                            <option value="4">4分（满意）</option>
+                            <option value="5">5分（很满意）</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>您认为此次搜索的信息来源主要是：</label>
+                        <select name="source_type" required>
+                            <option value="">请选择</option>
+                            <option value="news_sites">新闻网站</option>
+                            <option value="academic">学术/官方机构</option>
+                            <option value="social_media">社交媒体</option>
+                            <option value="mixed">多种来源混合</option>
+                            <option value="unsure">不确定</option>
+                        </select>
+                    </div>
+                </form>
+
+                <div style="text-align: center; margin-top: 30px;">
+                    <button class="btn btn-secondary" onclick="prevStep()">上一步</button>
+                    <button class="btn" onclick="submitExperiment()">提交完成</button>
+                </div>
+            </div>
+
+            <!-- 步骤6：实验完成 -->
+            <div class="step-container" id="step-6">
+                <div class="step-title">实验完成</div>
+                <div class="search-instruction">
+                    <h3>感谢您的参与！</h3>
+                    <p>您已成功完成本次实验。您的数据对我们的研究非常有价值。</p>
+                    
+                    <div style="background: #d4edda; border: 1px solid #c3e6cb; padding: 15px; border-radius: 8px; margin: 20px 0;">
+                        <strong>参与码：</strong> <span id="participation-code" style="font-family: monospace; font-size: 1.2em;"></span>
+                        <br><small>请保存此参与码以获得报酬</small>
+                    </div>
+                    
+                    <p>如有任何问题，请联系研究团队：research@example.com</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        let startTime = Date.now();
+        let participantData = {};
+        
+        // 随机分组（50%概率）
+        const experimentGroup = Math.random() < 0.5 ? 'ai' : 'traditional';
+        
+        function updateProgress() {
+            const progress = (currentStep - 1) / 5 * 100;
+            document.getElementById('progress-fill').style.width = progress + '%';
+        }
+        
+        function showStep(step) {
+            // 隐藏所有步骤
+            document.querySelectorAll('.step-container').forEach(el => {
+                el.classList.remove('active');
+            });
+            
+            // 显示当前步骤
+            document.getElementById('step-' + step).classList.add('active');
+            currentStep = step;
+            updateProgress();
+            
+            // 在搜索任务时显示计时器
+            if (step === 4) {
+                document.getElementById('timer').style.display = 'block';
+                startTimer();
+            } else {
+                document.getElementById('timer').style.display = 'none';
+            }
+        }
+        
+        function nextStep() {
+            if (currentStep < 6) {
+                showStep(currentStep + 1);
+            }
+        }
+        
+        function prevStep() {
+            if (currentStep > 1) {
+                showStep(currentStep - 1);
+            }
+        }
+        
+        function submitDemographics() {
+            const form = document.getElementById('demographics-form');
+            const formData = new FormData(form);
+            
+            // 验证表单
+            let isValid = true;
+            for (let [key, value] of formData.entries()) {
+                if (!value) {
+                    isValid = false;
+                    break;
+                }
+                participantData[key] = value;
+            }
+            
+            if (!isValid) {
+                alert('请填写所有必填项');
+                return;
+            }
+            
+            // 保存数据并继续
+            participantData.group = experimentGroup;
+            participantData.start_time = new Date().toISOString();
+            
+            showGroupAssignment();
+            nextStep();
+        }
+        
+        function showGroupAssignment() {
+            const assignmentDiv = document.getElementById('group-assignment');
+            const instructionsDiv = document.getElementById('search-instructions');
+            
+            if (experimentGroup === 'ai') {
+                assignmentDiv.innerHTML = '<span class="group-indicator group-ai">您被分配到：AI搜索组</span>';
+                instructionsDiv.innerHTML = `
+                    <div class="search-instruction">
+                        <h3>AI搜索任务说明</h3>
+                        <p><strong>请使用以下AI工具之一进行搜索：</strong></p>
+                        <ul style="margin: 15px 0; padding-left: 20px;">
+                            <li><a href="https://chatgpt.com" target="_blank">ChatGPT (推荐)</a></li>
+                            <li><a href="https://yiyan.baidu.com" target="_blank">文心一言</a></li>
+                            <li><a href="https://tongyi.aliyun.com" target="_blank">通义千问</a></li>
+                        </ul>
+                        <p><strong>搜索提示词：</strong>"请搜索并总结人工智能最新突破的相关新闻，包括技术进展和行业影响"</p>
+                        <div class="warning">
+                            <strong>重要：</strong>请只使用AI搜索工具，不要使用传统搜索引擎（如百度、Google）
+                        </div>
+                    </div>
+                `;
+            } else {
+                assignmentDiv.innerHTML = '<span class="group-indicator group-traditional">您被分配到：传统搜索组</span>';
+                instructionsDiv.innerHTML = `
+                    <div class="search-instruction">
+                        <h3>传统搜索任务说明</h3>
+                        <p><strong>请使用以下传统搜索引擎之一：</strong></p>
+                        <ul style="margin: 15px 0; padding-left: 20px;">
+                            <li><a href="https://www.baidu.com" target="_blank">百度搜索 (推荐)</a></li>
+                            <li><a href="https://www.sogou.com" target="_blank">搜狗搜索</a></li>
+                            <li><a href="https://www.so.com" target="_blank">360搜索</a></li>
+                        </ul>
+                        <p><strong>搜索关键词：</strong>"人工智能最新突破" 或 "AI技术新进展"</p>
+                        <div class="warning">
+                            <strong>重要：</strong>请只使用传统搜索引擎，不要使用AI助手功能
+                        </div>
+                    </div>
+                `;
+            }
+        }
+        
+        function startSearchTask() {
+            nextStep();
+        }
+        
+        function startTimer() {
+            const startTime = Date.now();
+            const timer = setInterval(() => {
+                const elapsed = Date.now() - startTime;
+                const minutes = Math.floor(elapsed / 60000);
+                const seconds = Math.floor((elapsed % 60000) / 1000);
+                document.getElementById('time-display').textContent = 
+                    `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }, 1000);
+            
+            // 存储定时器ID以便后续清除
+            window.searchTimer = timer;
+        }
+        
+        function completeSearch() {
+            if (window.searchTimer) {
+                clearInterval(window.searchTimer);
+            }
+            nextStep();
+        }
+        
+        function submitExperiment() {
+            const form = document.getElementById('response-form');
+            const formData = new FormData(form);
+            
+            // 验证表单
+            let isValid = true;
+            for (let [key, value] of formData.entries()) {
+                if (!value) {
+                    isValid = false;
+                    break;
+                }
+                participantData[key] = value;
+            }
+            
+            if (!isValid) {
+                alert('请填写所有必填项');
+                return;
+            }
+            
+            // 添加完成时间
+            participantData.end_time = new Date().toISOString();
+            participantData.duration = Date.now() - startTime;
+            
+            // 生成参与码
+            const participationCode = 'EXP' + Date.now().toString().slice(-8);
+            participantData.participation_code = participationCode;
+            
+            // 模拟数据提交（实际应用中这里要发送到服务器）
+            console.log('实验数据:', participantData);
+            localStorage.setItem('experiment_data', JSON.stringify(participantData));
+            
+            // 显示参与码
+            document.getElementById('participation-code').textContent = participationCode;
+            
+            nextStep();
+        }
+        
+        // 初始化
+        updateProgress();
+        
+        // 防止页面刷新丢失数据
+        window.addEventListener('beforeunload', function(e) {
+            if (currentStep > 1 && currentStep < 6) {
+                e.preventDefault();
+                e.returnValue = '';
+                return '确定要离开吗？您的实验进度将丢失。';
+            }
+        });
+    </script>
+</body>
+</html>
